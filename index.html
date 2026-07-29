@@ -1,0 +1,317 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1216; --s1:#151A20; --s2:#1C222A; --s3:#232B34;
+  --line:#2A333E; --line2:#3A4552;
+  --tx:#E6E1D7; --tx2:#98A3B0; --tx3:#6B7684;
+  --brass:#D9A441; --mint:#58C99A;
+  --smoke:#8FA8C4; --molly:#E07A4F; --flash:#EBCB5C; --he:#9BBF6A; --combo:#B08FD0;
+  --disp:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.ttl{font-family:var(--disp);font-size:38px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin:0}
+.sub{color:var(--tx3);font-size:13px;margin:6px 0 0}
+.totals{display:flex;gap:22px;font-family:var(--mono)}
+.tot b{display:block;font-size:24px;font-weight:500;line-height:1.1}
+.tot span{font-family:var(--body);font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em}
+
+.belt{display:flex;gap:2px;flex-wrap:wrap;padding:14px 0 20px;border-bottom:1px solid var(--line)}
+.tick{width:9px;height:16px;border-radius:1px;background:var(--s3);opacity:.5}
+.tick.mine{opacity:1;box-shadow:inset 0 -3px 0 var(--brass)}
+.tick.meta{opacity:1}
+
+.rail{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 18px}
+.mtab{background:none;border:1px solid var(--line);color:var(--tx2);border-radius:6px;padding:9px 14px;cursor:pointer;font-family:var(--disp);font-size:19px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:baseline;gap:9px}
+.mtab:hover{border-color:var(--line2);color:var(--tx)}
+.mtab em{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--tx3);letter-spacing:0}
+.mtab[aria-selected=true]{background:var(--s2);border-color:var(--brass);color:var(--tx)}
+.mtab[aria-selected=true] em{color:var(--brass)}
+
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+input[type=search]{flex:1;min-width:220px;background:var(--s1);border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:9px 12px;font-family:var(--body);font-size:14px}
+input[type=search]:focus{outline:none;border-color:var(--brass)}
+.chip{background:none;border:1px solid var(--line);color:var(--tx2);border-radius:20px;padding:6px 13px;cursor:pointer;font-size:12px;font-family:var(--body)}
+.chip:hover{border-color:var(--line2);color:var(--tx)}
+.chip[aria-pressed=true]{background:var(--s3);border-color:var(--line2);color:var(--tx)}
+.hint{color:var(--tx3);font-size:12px;margin:0 0 6px}
+.hint b{color:var(--tx2);font-weight:500}
+.credit{color:var(--tx3);font-size:12px;margin:0 0 22px}
+.credit:empty{display:none}
+.credit a{color:var(--brass)}
+
+.pos{margin:0 0 26px}
+.pos h2{font-family:var(--disp);font-size:15px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.pos h2 i{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:0}
+
+.row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:var(--s1);border-color:var(--line)}
+.row:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.idx{font-family:var(--mono);font-size:11px;color:var(--tx3);width:26px;flex:none;text-align:right}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.pill{flex:none;width:64px;text-align:center;font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:3px 0;border-radius:3px;border:1px solid var(--line);color:var(--tx3)}
+.row[data-st="1"] .pill{border-color:var(--brass);color:var(--brass)}
+.row[data-st="2"] .pill{border-color:var(--mint);color:var(--mint);background:rgba(88,201,154,.1)}
+.nm{flex:1;font-size:14px;min-width:0}
+.row[data-st="2"] .nm{color:var(--tx2)}
+.star{flex:none;background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:2px 5px;line-height:1;opacity:.35}
+.star:hover{opacity:1}
+.star[aria-pressed=true]{opacity:1;color:var(--brass)}
+
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.act{background:var(--s2);border:1px solid var(--line2);color:var(--tx);border-radius:6px;padding:9px 15px;cursor:pointer;font-size:13px;font-family:var(--body)}
+button.act:hover{background:var(--s3)}
+.msg{color:var(--mint);font-size:12px;font-family:var(--mono)}
+.where{margin-left:auto;color:var(--tx3);font-size:11px;font-family:var(--mono)}
+.empty{color:var(--tx3);font-size:14px;padding:26px 0}
+@media (prefers-reduced-motion:no-preference){.tick,.row,.pill{transition:all .12s ease}}
+@media(max-width:560px){.ttl{font-size:28px}.pill{width:52px}.totals{gap:16px}}
+</style>
+
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <h1 class="ttl">Utility tracker</h1>
+      <p class="sub">Refrag hub lineups &middot; 7 active maps &middot; names kept verbatim for ctrl+F</p>
+    </div>
+    <div class="totals">
+      <div class="tot"><b id="t-meta">0</b><span>Meta</span></div>
+      <div class="tot"><b id="t-mine">0</b><span>Mine</span></div>
+      <div class="tot"><b id="t-left">384</b><span>Left</span></div>
+      <div class="tot"><b id="t-pct">0%</b><span>Done</span></div>
+    </div>
+  </div>
+
+  <div class="belt" id="belt" aria-hidden="true"></div>
+  <div class="rail" id="rail" role="tablist" aria-label="Maps"></div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Filter by name or position" aria-label="Filter lineups">
+    <button class="chip" id="f-todo" aria-pressed="false">Unlearned only</button>
+    <button class="chip" id="f-star" aria-pressed="false">Starred only</button>
+    <button class="chip" data-ty="smoke" aria-pressed="false">Smoke</button>
+    <button class="chip" data-ty="molly" aria-pressed="false">Molotov</button>
+    <button class="chip" data-ty="flash" aria-pressed="false">Flash</button>
+    <button class="chip" data-ty="he" aria-pressed="false">HE</button>
+    <button class="chip" data-ty="combo" aria-pressed="false">Combo</button>
+  </div>
+  <p class="hint">Click a lineup to cycle it: <b>unlearned</b> &rarr; <b>mine</b> (own version, not checked against the meta) &rarr; <b>meta</b> (the exact lineup). Star the ones you throw every round. Progress saves in your browser \u2014 use <b>Download backup</b> to keep a copy.</p>
+  <p class="credit">Lineup names follow <a href="https://play.refrag.gg/utility_hub" target="_blank" rel="noopener">refrag's utility hub</a>. This page only tracks what you've learned.</p>
+
+  <div id="body"></div>
+
+  <div class="foot">
+    <button class="act" id="backup">Download backup</button>
+    <button class="act" id="restore">Restore backup</button>
+    <button class="act" id="export">Copy progress</button>
+    <button class="act" id="reset">Reset this map</button>
+    <input type="file" id="file" accept=".json" hidden>
+    <span class="msg" id="msg"></span>
+    <span class="where" id="where"></span>
+  </div>
+</div>
+
+<script>
+const DATA = [{"map": "Ancient", "rows": [{"p": "T Spawn", "n": "House Smoke"}, {"p": "T Spawn", "n": "Middle Flashes"}, {"p": "Outside A", "n": "Late House Smoke"}, {"p": "Outside A", "n": "CT Spawn Smoke"}, {"p": "Elbow", "n": "Doughnut Smoke"}, {"p": "B Main", "n": "Short B Smoke"}, {"p": "B Main", "n": "Cave Smoke"}, {"p": "B Main", "n": "CT Spawn Rotate Smoke"}, {"p": "B Main", "n": "Pillar Molotov"}, {"p": "B Main", "n": "Cubby Molotov"}, {"p": "CT Spawn", "n": "Elbow Smoke"}, {"p": "CT Spawn", "n": "Catwalk Molotov"}, {"p": "CT Spawn", "n": "B Doors Smoke"}, {"p": "A Site", "n": "A Main Aggro Molotov"}, {"p": "CT House", "n": "Mid Box Flash"}, {"p": "A Main", "n": "A Main Flashes"}, {"p": "A Main", "n": "A Sign Flash"}, {"p": "A Main", "n": "A Broken Brick Flash"}, {"p": "A Main", "n": "Temple Molotov"}, {"p": "T Spawn 2", "n": "Instant House Smoke"}, {"p": "T Spawn", "n": "Donut Smoke"}, {"p": "B Doors", "n": "Long B Smoke"}, {"p": "Lane", "n": "Long B Smoke"}, {"p": "B Main", "n": "B Doors Retake Flash"}, {"p": "T Spawn", "n": "B Lurk Smoke from T Spawn Ancient"}, {"p": "Ct Spawn #1", "n": "Instant B Doors smoke from CT Spawn #1"}, {"p": "CT Spawn", "n": "Instant B Doors smoke from CT Spawn #2"}, {"p": "B site pillar", "n": "B doors smoke from bombsite pillar"}, {"p": "CT spawn", "n": "Instant Elbow Smokes - Spawn 1"}, {"p": "CT Spawn #2", "n": "Instant Elbow Smokes - Spawn 2"}, {"p": "CT Spawn #3", "n": "Instant Elbow Smokes - Spawn 3"}, {"p": "CT Spawn #4", "n": "Instant Elbow Smokes - Spawn 4"}, {"p": "CT Spawn #5", "n": "Instant Elbow Smokes - Spawn 5"}, {"p": "T Spawn #3", "n": "Instant House Smoke from T Spawn #3"}, {"p": "Middle Stairs", "n": "Elbow HE Grenade"}, {"p": "T Spawn", "n": "Cave Smoke from T Spawn"}, {"p": "T Spawn", "n": "Deep Cave Smoke from T Spawn"}, {"p": "T Spawn", "n": "B Long Smoke from T Spawn"}, {"p": "B Door", "n": "B Site Pillar Flashbang"}, {"p": "B Doors", "n": "B Site Flashbang for Ramp Entry"}, {"p": "Short", "n": "B Ramp Molotov"}, {"p": "B Long", "n": "B Site Retake Molotov Deny Plant"}, {"p": "Elbow/T Spawn", "n": "Fast CT Smoke for A"}, {"p": "Outside A", "n": "Deep Donut Smoke for A"}, {"p": "T Spawn", "n": "Donut Smoke from T Spawn"}, {"p": "T Spawn", "n": "Heaven Smoke from T Spawn"}, {"p": "Middle", "n": "Smoke Red Room from Middle"}, {"p": "B Lane", "n": "Smoke Short from B Lane"}, {"p": "B Lane", "n": "Smoke Long from B Lane"}, {"p": "Donut", "n": "Molotov A Plant Default from Donut"}, {"p": "B pillar", "n": "B Lane HE Grenade"}, {"p": "B Long", "n": "B Ramp Boost HE Grenade"}, {"p": "Outside Elbow", "n": "Mid Cubby Molotov"}, {"p": "B Long", "n": "Re Smoke Ramp from B Long"}, {"p": "CT Spawn", "n": "A Main Smoke From CT Spawn"}, {"p": "Donut", "n": "CT Smoke from Donut"}, {"p": "Outside A", "n": "Donut Smoke from Outside A"}, {"p": "Spawn 0", "n": "Instant Red Room Smoke from Spawn 0"}, {"p": "Outside Elbow", "n": "New Meta CT Box Smoke for A Site"}, {"p": "Elbow", "n": "Mid to A Smoke from Elbow"}, {"p": "Mid Cubby", "n": "Mid to A Smoke from Mid Cubby"}, {"p": "B Door", "n": "Cave Molotov from B Door"}, {"p": "Mid Boxes", "n": "Smoke CT from Mid Boxes"}]}, {"map": "Anubis", "rows": [{"p": "T Spawn", "n": "E Box Smoke"}, {"p": "Canals", "n": "Camera A Connector Smoke"}, {"p": "T Stairs", "n": "Late E Box Smoke"}, {"p": "Canals", "n": "Back A Site Molotov"}, {"p": "Outside B", "n": "Left B Smoke"}, {"p": "T Middle", "n": "Temple Cross Smoke"}, {"p": "CT Spawn", "n": "T Stairs Smoke"}, {"p": "Bombsite A", "n": "T Stairs Smoke"}, {"p": "A Bombsite", "n": "T Stairs Molotov"}, {"p": "Middle", "n": "Bridge Smoke"}, {"p": "Rugs", "n": "Backsite Molotov"}, {"p": "Rugs", "n": "Heaven Molotov"}, {"p": "Rugs", "n": "A Bombsite Popflash"}, {"p": "B Main", "n": "Temple Smoke"}, {"p": "T Stairs", "n": "Camera Smoke"}, {"p": "B Main", "n": "B Columns Molotov"}, {"p": "T Spawn", "n": "Left Side B Site Smoke"}, {"p": "T Spawn", "n": "Temple Smoke"}, {"p": "B Main", "n": "Left Bombsite Smoke"}, {"p": "B Main", "n": "Right Bombsite Smoke"}, {"p": "T Spawn", "n": "A Main Lurk Smoke"}, {"p": "A Steps", "n": "A Main Molotov"}, {"p": "between T spawn and B Main", "n": "Lurk Smoke B from B Main stairs"}, {"p": "T Spawn #2", "n": "Instant House Smoke from Spawn #2"}, {"p": "T Spawn #6", "n": "Instant House Smoke from Spawn #6 Anubis"}, {"p": "T Spawn #7", "n": "Instant House Smoke from Spawn #7"}, {"p": "T Spawn #10", "n": "Instant House Smoke from Spawn #10 Anubis"}, {"p": "T Spawn #5", "n": "Instant House Smoke from Spawn #5 Anubis"}, {"p": "T Spawn #1", "n": "Instant House Smoke from Spawn #1 Anubis"}, {"p": "T Spawn #4 Anubis", "n": "Instant House Smoke from Spawn #4 Anubis"}, {"p": "T Spawn #8", "n": "Instant House Smoke from Spawn #8"}, {"p": "T Spawn", "n": "Smoke the Hole in the wall from T Spawn"}, {"p": "Water Stairs", "n": "Molotov + HE Middle from Water Stairs"}, {"p": "Inside Connector", "n": "Molotov + HE Pillar from Inside Connector"}, {"p": "Carpet", "n": "Smoke CT Rotate from Carpet"}, {"p": "Stairs", "n": "Smoke Hole in the Wall from Stairs"}, {"p": "Mid", "n": "Smoke Hole in the Wall from Mid"}, {"p": "hole in the Wall", "n": "Flash Water from hole in the Wall"}, {"p": "B Platform", "n": "Retake Connector Smoke from B Platform"}, {"p": "B Platform", "n": "Molotov + HE Combo for Retaking Connector"}, {"p": "Outside A", "n": "Camera Molotov from Outside A"}, {"p": "Middle", "n": "Double Door Molotov from Middle"}, {"p": "Outside A", "n": "Heaven Smoke from Outside A"}, {"p": "A Water", "n": "Heaven Smoke from Outside A Water"}, {"p": "Water Stairs", "n": "Camera Smoke from Water Stairs"}, {"p": "Carpet", "n": "Smoke CT Rotate from Carpet"}, {"p": "Ally", "n": "Retake B Main Smoke from Ally"}, {"p": "Ally", "n": "Retake Connector Smoke from Ally"}, {"p": "Temple", "n": "Molotov B Pillar from Inside Temple"}, {"p": "Inside Temple", "n": "Smoke Connector from Inside Temple"}, {"p": "Middle", "n": "Molotov + HE Combo for the Hole in the Wall"}, {"p": "Outside A", "n": "Molotov Half Wall & New Box from Outside A"}, {"p": "Rugs", "n": "Double Door Molotov from Rugs"}, {"p": "T Spawn", "n": "Mid Smoke from T Spawn"}, {"p": "T Spawn", "n": "Connector Smoke from T Spawn"}, {"p": "Spawn 2 CT Spawn", "n": "Spawn 2 Deep Stairs Smoke from CT Spawn"}, {"p": "Spawn 3 CT Spawn", "n": "Spawn 3 Deep Stairs Smoke from CT Spawn"}, {"p": "Spawn 4 CT Spawn", "n": "Spawn 4 Deep Stairs Smoke from CT Spawn"}, {"p": "Spawn 2 CT Spawn", "n": "Spawn 2 Arch Stairs Smoke from CT Spawn"}, {"p": "Spawn 3 CT Spawn", "n": "Spawn 3 Arch Arch Stairs Smoke from CT Spawn"}]}, {"map": "Cache", "rows": [{"p": "T Spawn", "n": "Smoke Connector from T Spawn"}, {"p": "Garage", "n": "Cross Middle Smokes from Garage"}, {"p": "T Spawn & Garage", "n": "Mid Waterfall Cross Smokes from T Spawn & Garage"}, {"p": "T Spawn", "n": "Mid Box Smoke from T Spawn"}, {"p": "A Main", "n": "A Cross Smoke from A Main"}, {"p": "A Long", "n": "A Cross Waterfall Smoke"}, {"p": "Garage", "n": "Fast A Cross Smoke from Garage"}, {"p": "A Long", "n": "Smoke Back A Site"}, {"p": "Sun Room", "n": "Smoke CT from Sun Room"}, {"p": "Sun Room", "n": "Smoke Heaven from Sun Room"}, {"p": "B Main", "n": "B Lurk Smoke"}, {"p": "Truck", "n": "A Main Smoke from Truck"}, {"p": "B Site", "n": "B Main Smoke from B Site"}, {"p": "Heaven", "n": "Retake B Smoke from Heaven"}, {"p": "Sun Room", "n": "Molotov B Site and Headshot from Sun Room"}, {"p": "Sun Room", "n": "Molotov back B Site from Sun Room"}, {"p": "Sun Room", "n": "B Site Flash from Sun Room"}, {"p": "Red", "n": "A Main Flash from Red"}, {"p": "Quad", "n": "HE Smoke Break for A Main from Quad"}, {"p": "Connector", "n": "Molotov Boost from Connector"}, {"p": "Sand Bags", "n": "Sand Bags Pop Flash"}, {"p": "Inside Main", "n": "A Main Entry Flash from Inside Main"}, {"p": "T Spawn", "n": "Deep Highway Smoke from T Spawn"}, {"p": "Red Truck", "n": "HE Grenade White Box Mid from Red Truck"}, {"p": "CT Spawn", "n": "Smoke A Main from CT Spawn"}, {"p": "B Main", "n": "Smoke Heaven from B Main"}, {"p": "B Main", "n": "Smoke CT from B Main"}, {"p": "Connector", "n": "Fast Boost Molotov from Connector"}, {"p": "CT Spawn", "n": "Smoke Mid from CT Spawn"}, {"p": "Heaven", "n": "B Main Smoke from Heaven"}, {"p": "Red Truck", "n": "Smoke Quad from Red Truck"}, {"p": "Red Truck", "n": "Smoke A Cross from Red Truck"}, {"p": "A Site Default", "n": "Molotov Truck from A Site Default"}, {"p": "Sun Room", "n": "Smoke CT from Sun Room"}, {"p": "Quad", "n": "A Main Smoke from Quad"}, {"p": "Truck", "n": "Molotov Quad from Truck"}, {"p": "Red Truck", "n": "Mid Support Flashbangs from Red Truck"}, {"p": "Red Truck", "n": "Sand Bags Molotov from Red Truck"}, {"p": "Truck", "n": "A Site HE Grenade from Truck"}, {"p": "Red Barrel", "n": "Mid Box Molotov and HE Grenade Combo"}, {"p": "T Spawn", "n": "Block Boost Molotov with Smoke from T Spawn"}, {"p": "Red Truck", "n": "Smoke Connector from Red Truck"}, {"p": "Vent", "n": "Re Smoke Connector from Vent"}, {"p": "Garage", "n": "Mid Lurk Smoke"}, {"p": "Squeaky Door", "n": "Flash from Squeaky Door"}, {"p": "Squeaky Door", "n": "After Plant Molotov from Squeaky Door"}, {"p": "T Spawn", "n": "B Heaven Smoke from T Spawn"}, {"p": "Red Truck", "n": "CT Smoke from Red Truck"}, {"p": "Below Boost", "n": "CT Smoke from Below Boost"}, {"p": "Inside Useless", "n": "Smoke Highway from Inside Useless"}, {"p": "Spawn 1", "n": "Instant Middle Smoke from Spawn 1"}, {"p": "Spawn 2", "n": "Instant Middle Smoke from Spawn 2"}, {"p": "Spawn 3", "n": "Instant Middle Smoke from Spawn 3"}, {"p": "Spawn 4", "n": "Instant Middle Smoke from Spawn 4"}, {"p": "T Spawn", "n": "Smoke Heaven From T Spawn"}, {"p": "Quad", "n": "Smoke deep A Main from Quad"}]}, {"map": "Dust2", "rows": [{"p": "Lower B", "n": "Catwalk Popflash"}, {"p": "Blue Bin", "n": "Long A Cross Smoke"}, {"p": "Long A Pit", "n": "Umbrella Flashes from Long A pit"}, {"p": "Spawn #10", "n": "Instant Middle Double Door Smoke from Spawn #10"}, {"p": "Spawn #12", "n": "Instant Middle Double Door Smoke from Spawn #12"}, {"p": "T Spawn Railing", "n": "Standard Mid Double Door Smoke from T Spawn Railing"}, {"p": "Suicide Tunnel", "n": "Mid Door Smoke from Suicide Tunnel"}, {"p": "Suicide Tunnel", "n": "Cat Molotov from Suicide Tunnel"}, {"p": "Suicide Tunnel", "n": "Aggressive Mid Nades from Suicide Tunnel"}, {"p": "Upper", "n": "Lower Tunnel Flash from Upper"}, {"p": "Lower Tunnel Stairs", "n": "Elige Flash for Cat from Lower Tunnel Stairs"}, {"p": "Left Spawn", "n": "Instant Long House Smoke from Left Spawn"}, {"p": "T Spawn", "n": "Long Corner Waterfall Smoke"}, {"p": "T Spawn", "n": "Deep Long Corner Smoke"}, {"p": "Short Boxes", "n": "Long Door Smoke from Short Boxes"}, {"p": "Elevator", "n": "Long Door Smoke from Elevator"}, {"p": "Taxi", "n": "Smoke B Door from Taxi"}, {"p": "Outside Tunnel", "n": "B Window Smoke from Outside Tunnel"}, {"p": "Outside Tunnel", "n": "B Door Smoke from Outside Tunnel"}, {"p": "T Spawn", "n": "Rush B Door Smoke from T Spawn"}, {"p": "Inside Tunnels", "n": "B Door from Inside Tunnels #1"}, {"p": "Inside Tunnels", "n": "B Door from Inside Tunnels #2"}, {"p": "Window", "n": "Resmoke B Tunnel from Window"}, {"p": "Middle", "n": "B Retake Smoke for B Tunnels"}, {"p": "CT Spawn", "n": "Smoke B Tunnel from CT Spawn"}, {"p": "Outside Door", "n": "B Retake Molotov for Back Platform"}, {"p": "CT Spawn", "n": "Smoke Suicide from CT Spawn"}, {"p": "T Spawn", "n": "B Tunnel Lurk Smoke from T Spawn"}, {"p": "Inside Tunnel", "n": "B Tunnel Lurk Smoke from Inside Tunnel"}, {"p": "T Spawn", "n": "Mid Door Hinge Smoke #1"}, {"p": "T Spawn", "n": "Mid Door Hinge Smoke #2"}, {"p": "Goose", "n": "Palm Tree Flashbang"}, {"p": "Xbox", "n": "Mid Door Pop Flash"}, {"p": "Lower Tunnels", "n": "New Meta Mid to B Smoke"}, {"p": "Long/Pit Stairs", "n": "Smoke A Cross from Long/Pit Stairs"}, {"p": "Long/Pit Stairs", "n": "A Site Molotov from Long/Pit Stairs"}, {"p": "Outside Window", "n": "Retake Molotov for B Site"}, {"p": "Short", "n": "Short Box Molotov from Short"}, {"p": "CT Spawn", "n": "He Grenade to Cross Mid Doors"}, {"p": "Taxi", "n": "Long Corner Smoke from Taxi"}, {"p": "Blue Van", "n": "Break Mid Door Smoke with HE Grenade"}, {"p": "Lower Tunnel", "n": "Molotov Behind Mid Doors from Lower Tunnel"}, {"p": "Inside Tunnel", "n": "B Window Smoke from Inside Tunnel"}, {"p": "Big Box", "n": "Resmoke B Door from Big Box"}, {"p": "Deep T Spawn", "n": "Fast B Door Smoke from Deep T Spawn"}, {"p": "T Spawn", "n": "Fast B Window Smoke from T Spawn"}, {"p": "Long Barrel", "n": "CT Smoke from Long Barrel"}, {"p": "Xbox", "n": "Mid to B Smoke from Xbox"}, {"p": "Xbox", "n": "Mid Door Smoke from Xbox"}, {"p": "Lower Tunnels", "n": "Smoke Mid Doors from Lower Tunnels"}, {"p": "Short", "n": "Smoke B Window from Short"}, {"p": "Short", "n": "Smoke B Door from Short"}, {"p": "Long Barrel", "n": "Car Molotov from Long Barrel"}, {"p": "Lower Tunnel", "n": "Mid Doors Molotov from Lower Tunnel"}, {"p": "Top Mid", "n": "CT Smoke from Top Mid"}, {"p": "Blue Box", "n": "Short Smoke from Blue Box"}, {"p": "Short", "n": "Mid to B Smoke from Short"}, {"p": "Outside Long", "n": "A Long Flashbangs for Pit"}, {"p": "Outside Long", "n": "A Long Flashbangs for Entry"}, {"p": "Taxi", "n": "Flash Long from Taxi"}, {"p": "Short", "n": "Flash Mid from Short"}, {"p": "Top Mid", "n": "Deep CT Smoke from Top Mid"}, {"p": "T Spawn", "n": "Xbox Smoke from T Spawn"}, {"p": "Xbox", "n": "Mid Doors Molotov from Xbox"}, {"p": "Short", "n": "A Short Meta Smokes #1"}, {"p": "Short", "n": "A Short Meta Smokes #2"}, {"p": "Yellow Car", "n": "Mid Door Hinge Smoke #3"}, {"p": "CT spawn", "n": "HE Grenade & Molotov Combo to Deny A Plant"}, {"p": "Short", "n": "Deep CT Smoke from Short"}, {"p": "Short", "n": "A Site Molotov from Short"}]}, {"map": "Inferno", "rows": [{"p": "T Spawn exit", "n": "Halfwall Smoke from T Spawn"}, {"p": "Halls", "n": "Halls Lurk Smoke for Balcony"}, {"p": "CT Spawn", "n": "Bottom middle from CT spawn"}, {"p": "Top Mid", "n": "Moto Smoke from Top Mid"}, {"p": "Top Middle", "n": "Lane Under Porch Molotov from Top Middle"}, {"p": "Top Middle", "n": "Lane Top Porch Molotov from Top Middle"}, {"p": "Top Middle", "n": "Arch Molotov from Top Middle"}, {"p": "T Spawn", "n": "Banana Halfwall Smoke to Cancel CT Molotov"}, {"p": "2nd Mid", "n": "Arch Smoke from Bottom 2nd Mid"}, {"p": "banana", "n": "CT Cross Smoke that Covers Boost"}, {"p": "banana", "n": "Coffin Smoke"}, {"p": "Top Banana", "n": "Molotov 1st & 2nd Oranges on B Site"}, {"p": "Top Banana", "n": "Molotov Back Quad B Site"}, {"p": "Bottom Banana", "n": "Top Banana Molotov"}, {"p": "Sand Bags Molotov", "n": "Sand Bags Molotov"}, {"p": "Banana", "n": "Molotov Deep Banana Corner"}, {"p": "T Spawn", "n": "Top Mid Smoke from T Spawn"}, {"p": "Bottom Mid", "n": "Smoke Moto from Bottom Mid"}, {"p": "2nd Mid", "n": "Smoke Moto from 2nd Mid"}, {"p": "CT Spawn", "n": "Top Banana Halfwall Smoke from CT Spawn"}, {"p": "Top Banana", "n": "Half Wall Waterfall Smoke"}, {"p": "2nd Mid", "n": "Library Smoke from 2nd Mid"}, {"p": "Bottom Ramp", "n": "Banana Flash from Bottom Ramp"}, {"p": "A Apps", "n": "Flash Mid from A Apps"}, {"p": "Half Wall", "n": "Dark Molotov from Half Wall"}, {"p": "Half Wall", "n": "HE Grenade CT Spawn from Half Wall"}, {"p": "T Spawn", "n": "Fast CT Spawn Smoke from T Spawn"}, {"p": "Top Mid", "n": "Smoke Arch from Top Mid"}, {"p": "1st Oranges", "n": "Retake Banana Half Wall Smoke"}, {"p": "1st Oranges", "n": "Retake Banana Molotov"}, {"p": "B Site", "n": "Top Barrels HE Grenade from B Site"}, {"p": "Coffins", "n": "Top Banana Retake Flash"}, {"p": "Coffins", "n": "Half Wall HE Grenade from Coffins"}, {"p": "Boiler", "n": "Apps Balcony Molotov from Boiler"}, {"p": "Arch", "n": "Short Smoke to Retake A"}, {"p": "Arch", "n": "Pit Molotov from Long"}, {"p": "Arch", "n": "Retake Smoke for A Site"}, {"p": "Library", "n": "Molotov Mini Pit from Library While Smoked"}, {"p": "Arch", "n": "Mid Suppot Flash from Long"}, {"p": "Spawn #1", "n": "Instant Smoke Middle from Spawn #1"}, {"p": "Spawn #2", "n": "Instant Smoke Middle from Spawn #2"}, {"p": "Spawn #3", "n": "Instant Smoke Middle from Spawn #3"}, {"p": "Spawn #4", "n": "Instant Smoke Middle from Spawn #4"}, {"p": "Spawn #5", "n": "Instant Smoke Middle from Spawn #5"}, {"p": "Spawn #6", "n": "Instant Smoke Middle from Spawn #6"}]}, {"map": "Mirage", "rows": [{"p": "T Spawn", "n": "Cat Smoke"}, {"p": "T Spawn", "n": "Top Stairs Smoke"}, {"p": "T Spawn", "n": "Jungle Smoke"}, {"p": "T Spawn", "n": "CT Spawn Smoke"}, {"p": "T Spawn", "n": "Mid Connector Smoke"}, {"p": "B Halls", "n": "B Market Window Smoke"}, {"p": "T Spawn", "n": "A Lurk Smoke"}, {"p": "Top Middle", "n": "Connector Flashes"}, {"p": "Top Middle", "n": "Window Molly"}, {"p": "A Site", "n": "Ramp Molly"}, {"p": "Jungle", "n": "A Ramp Smoke"}, {"p": "B Site", "n": "B Halls Molly + Smoke"}, {"p": "B Apps", "n": "Cat Smoke"}, {"p": "Palace", "n": "Under Balcony Molly"}, {"p": "T Spawn", "n": "Top Middle Flash"}, {"p": "T Spawn", "n": "A Ramp Flashes"}, {"p": "B Halls", "n": "B Halls Flashes"}, {"p": "Missles", "n": "A Ramp Smoke"}, {"p": "T Ramp", "n": "Top Connector Smoke"}, {"p": "Top Middle", "n": "Top Connector Smoke"}, {"p": "A Site", "n": "Bottom Connector Smoke"}, {"p": "A Site", "n": "Top Middle Flash"}, {"p": "B Site", "n": "B Apps Pop Flash"}, {"p": "T Spawn", "n": "Connector Smoke"}, {"p": "T Spawn #1", "n": "Instant Window Smoke"}, {"p": "T Spawn #2", "n": "Instant Window Smoke"}, {"p": "T Spawn #3", "n": "Instant Window Smoke"}, {"p": "T Spawn #4", "n": "Instant Window Smoke"}, {"p": "T Spawn #5", "n": "Instant Window Smoke"}, {"p": "T Spawn #6", "n": "Instant Window Smoke"}, {"p": "B Apps kitchen", "n": "B Apps waterfall lurk smoke Mirage"}, {"p": "Top Mid", "n": "Top Conn Smoke from Top Mid"}, {"p": "B Apps", "n": "Fast B Market Window Smoke from B Apps"}, {"p": "T Spawn", "n": "Market Window smoke from T spawn"}, {"p": "Tetris", "n": "Top Connector Smoke from Tetris"}, {"p": "T Spawn", "n": "Palace Lurk Smoke from T Spawn"}, {"p": "A Site", "n": "A site Defensive Smoke"}, {"p": "A Site", "n": "A Site Block Smoke"}, {"p": "Mid Boxes", "n": "CT Spawn from Mid Boxes"}, {"p": "B apps", "n": "Bottom Connector from B Apps"}, {"p": "Mid Boxes", "n": "Smoke Short from Mid Boxes"}, {"p": "Tetris", "n": "CT Molotov from Tetris"}, {"p": "Mid Boxes", "n": "Smoke Window from Mid Boxes"}, {"p": "CT Spawn", "n": "A site Molotov from CT Spawn while Smoked"}, {"p": "Window", "n": "Break Window Smoke HE"}, {"p": "T Spawn", "n": "Smoke Short from T Spawn"}, {"p": "Under Window", "n": "Ladder Molotov from Under Window while Smoked"}, {"p": "B Apps", "n": "B Site Pop Flash from B Apps"}, {"p": "Window", "n": "Window Pop Flash for Middle"}, {"p": "B Site Default", "n": "Smoke Market Window from B Site Default"}, {"p": "T Spawn", "n": "New Meta Top Mid Smoke"}, {"p": "Jungle", "n": "Tetris Molotov + HE Combo from Jungle"}, {"p": "B Default", "n": "Smoke Market Door from Default"}, {"p": "B Default", "n": "Market Door Pop Flash"}, {"p": "Window", "n": "Top Boxes Molotov from Window while Smoked"}, {"p": "Outside A", "n": "Jungle Smoke & Stairs Molotov Combo"}, {"p": "Outside A", "n": "New Meta Jungle & Stairs Smokes"}, {"p": "Ramp", "n": "New Meta Fast Stairs Smoke from Ramp"}, {"p": "T Spawn", "n": "New Meta Window Smoke from T Spawn"}, {"p": "T Spawn", "n": "Window Smoke from Outside T Spawn"}, {"p": "Default", "n": "Smoke Jungle from Default"}, {"p": "Default", "n": "Smoke Deep Jungle from Default"}]}, {"map": "Nuke", "rows": [{"p": "T Spawn", "n": "Outside Cross Smoke"}, {"p": "T Spawn", "n": "Red Cross Smoke 1"}, {"p": "T Spawn", "n": "Red Cross Smoke 2"}, {"p": "T Spawn", "n": "Variation Red Cross Smoke 2"}, {"p": "T Spawn", "n": "Diagonal Smoke 1"}, {"p": "T Spawn", "n": "Diagonal Smoke 2"}, {"p": "T Spawn", "n": "Gla1ve Outside Flash"}, {"p": "T Spawn", "n": "Gla1ve Molotov"}, {"p": "T Spawn", "n": "Door Lurk Smoke"}, {"p": "T Spawn", "n": "Secret Molotov"}, {"p": "T Roof", "n": "Top Hut Molotov"}, {"p": "Lobby", "n": "Door Grenade Set"}, {"p": "T Roof", "n": "Back Silo Molotov"}, {"p": "A Bombsite", "n": "CT Support Outside Flash"}, {"p": "T Spawn", "n": "Top Mini Smoke"}, {"p": "CT Spawn", "n": "Gla1ve Smoke"}, {"p": "CT Spawn", "n": "Outside T Red Molotov"}, {"p": "Big Garage", "n": "Twinkie Molotov"}, {"p": "Mini", "n": "Twinkie Molotov"}, {"p": "Heaven", "n": "Squeaky Door Molotov"}, {"p": "J Hall", "n": "Ramp Rotate Flash"}, {"p": "Mini", "n": "Outside Support Flash"}, {"p": "Under Heaven", "n": "Squeaky Door Smoke"}, {"p": "Side Silo", "n": "Squeaky Door Smoke"}, {"p": "Heaven", "n": "Squeaky Door Smoke"}, {"p": "Tetris", "n": "Squeaky Door Smoke"}, {"p": "Ramp", "n": "Deep Trophy Room Smoke"}, {"p": "Ramp", "n": "Trophy Room Molotov"}]}];
+const PRESET = {};
+const KEY = "refrag-util-tracker-v1";
+const LABEL = ["Unlearned","Mine","Meta"];
+let state = {}, cur = 0, ty = new Set(), onlyTodo = false, onlyStar = false;
+
+function kind(n){
+  const s = n.toLowerCase(), hit = [];
+  if (/molotov|molly/.test(s)) hit.push("molly");
+  if (/flash|popflash/.test(s)) hit.push("flash");
+  if (/\bhe\b|he grenade/.test(s)) hit.push("he");
+  if (/smoke/.test(s)) hit.push("smoke");
+  if (hit.length > 1) return "combo";
+  return hit[0] || "smoke";
+}
+DATA.forEach(m => m.rows.forEach(r => r.k = kind(r.n)));
+
+function slot(map){ state[map] = state[map] || {st:{}, star:{}}; return state[map]; }
+function st(map,i){ return slot(map).st[i] || 0; }
+
+async function load(){
+  let raw = null;
+  try {
+    if (window.storage && window.storage.get) {
+      const r = await window.storage.get(KEY);
+      if (r && r.value) raw = r.value;
+    }
+  } catch(e) {}
+  if (!raw) { try { raw = localStorage.getItem(KEY); } catch(e) {} }
+  if (raw) { try { state = JSON.parse(raw); } catch(e) { state = {}; } }
+  if (!state || !Object.keys(state).length) {
+    state = {};
+    for (const m in PRESET) slot(m).st = Object.assign({}, PRESET[m]);
+  }
+  where();
+  render();
+}
+async function save(){
+  const raw = JSON.stringify(state);
+  let ok = false;
+  try { localStorage.setItem(KEY, raw); ok = true; } catch(e) {}
+  try {
+    if (window.storage && window.storage.set) { await window.storage.set(KEY, raw); ok = true; }
+  } catch(e) {}
+  if (!ok) flash("Not saving \u2014 download a backup");
+}
+function where(){
+  let t = "Session only";
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); t = "Saving to this browser"; } catch(e) {}
+  if (window.storage && window.storage.get) t = "Saving to your Claude account";
+  document.getElementById("where").textContent = t;
+}
+function flash(t){ const m=document.getElementById("msg"); m.textContent=t; setTimeout(()=>{if(m.textContent===t)m.textContent="";},2600); }
+
+function counts(map){
+  const rows = DATA.find(d=>d.map===map).rows;
+  let mine=0, meta=0;
+  rows.forEach((r,i)=>{ const s=st(map,i); if(s===1)mine++; if(s===2)meta++; });
+  return {mine, meta, total:rows.length};
+}
+
+function render(){
+  const rail = document.getElementById("rail");
+  rail.innerHTML = "";
+  DATA.forEach((m,i)=>{
+    const c = counts(m.map);
+    const b = document.createElement("button");
+    b.className="mtab"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", i===cur ? "true":"false");
+    b.innerHTML = '<span></span><em>'+(c.mine+c.meta)+"/"+c.total+"</em>";
+    b.firstChild.textContent = m.map;
+    b.onclick = ()=>{ cur=i; render(); };
+    rail.appendChild(b);
+  });
+
+  let gm=0, gt=0, gtot=0;
+  DATA.forEach(m=>{ const c=counts(m.map); gm+=c.mine; gt+=c.meta; gtot+=c.total; });
+  document.getElementById("t-meta").textContent = gt;
+  document.getElementById("t-mine").textContent = gm;
+  document.getElementById("t-left").textContent = gtot-gm-gt;
+  document.getElementById("t-pct").textContent = Math.round((gm+gt)/gtot*100)+"%";
+
+  const map = DATA[cur].map, rows = DATA[cur].rows;
+  const belt = document.getElementById("belt");
+  belt.innerHTML = "";
+  rows.forEach((r,i)=>{
+    const s = st(map,i), d = document.createElement("div");
+    d.className = "tick" + (s===1?" mine":s===2?" meta":"");
+    if (s===2) d.style.background = "var(--"+r.k+")";
+    belt.appendChild(d);
+  });
+
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const groups = new Map();
+  rows.forEach((r,i)=>{
+    if (q && !(r.n+" "+r.p).toLowerCase().includes(q)) return;
+    if (onlyTodo && st(map,i)!==0) return;
+    if (onlyStar && !slot(map).star[i]) return;
+    if (ty.size && !ty.has(r.k)) return;
+    if (!groups.has(r.p)) groups.set(r.p, []);
+    groups.get(r.p).push([r,i]);
+  });
+
+  const body = document.getElementById("body");
+  body.innerHTML = "";
+  if (!groups.size){ body.innerHTML = '<p class="empty">Nothing matches those filters.</p>'; return; }
+
+  groups.forEach((items,pos)=>{
+    const sec = document.createElement("section"); sec.className="pos";
+    const h = document.createElement("h2");
+    const ttl = document.createElement("span"); ttl.textContent = "From " + pos;
+    const cnt = document.createElement("i");
+    cnt.textContent = items.filter(([r,i])=>st(map,i)>0).length + "/" + items.length;
+    h.appendChild(ttl); h.appendChild(cnt); sec.appendChild(h);
+
+    items.forEach(([r,i])=>{
+      const row = document.createElement("div");
+      row.className="row"; row.dataset.st = st(map,i);
+      row.setAttribute("role","button"); row.tabIndex=0;
+
+      const idx=document.createElement("span"); idx.className="idx"; idx.textContent=i+1;
+      const dot=document.createElement("span"); dot.className="dot"; dot.style.background="var(--"+r.k+")"; dot.title=r.k;
+      const pill=document.createElement("span"); pill.className="pill"; pill.textContent=LABEL[st(map,i)];
+      const nm=document.createElement("span"); nm.className="nm"; nm.textContent=r.n;
+      const star=document.createElement("button");
+      star.className="star"; star.textContent="\u2605";
+      star.setAttribute("aria-pressed", slot(map).star[i] ? "true":"false");
+      star.setAttribute("aria-label","Mark as core throw");
+      star.onclick=(e)=>{ e.stopPropagation();
+        const sl=slot(map); sl.star[i]=!sl.star[i]; save(); render(); };
+
+      const cycle=()=>{ const sl=slot(map); sl.st[i]=((sl.st[i]||0)+1)%3; save(); render(); };
+      row.onclick=cycle;
+      row.onkeydown=(e)=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();cycle();} };
+
+      row.append(idx,dot,pill,nm,star);
+      sec.appendChild(row);
+    });
+    body.appendChild(sec);
+  });
+}
+
+document.getElementById("q").oninput = render;
+document.getElementById("f-todo").onclick = e => { onlyTodo=!onlyTodo; e.currentTarget.setAttribute("aria-pressed",onlyTodo); render(); };
+document.getElementById("f-star").onclick = e => { onlyStar=!onlyStar; e.currentTarget.setAttribute("aria-pressed",onlyStar); render(); };
+document.querySelectorAll("[data-ty]").forEach(b=>{
+  b.onclick = ()=>{ const k=b.dataset.ty;
+    ty.has(k) ? ty.delete(k) : ty.add(k);
+    b.setAttribute("aria-pressed", ty.has(k)); render(); };
+});
+
+document.getElementById("export").onclick = ()=>{
+  const out = DATA.map(m=>{
+    const mine=[], meta=[], star=[];
+    m.rows.forEach((r,i)=>{ const s=st(m.map,i);
+      if(s===1)mine.push(i+1); if(s===2)meta.push(i+1);
+      if(slot(m.map).star[i])star.push(i+1); });
+    if(!mine.length && !meta.length && !star.length) return m.map+": none";
+    return m.map+": meta ["+meta.join(",")+"] mine ["+mine.join(",")+"] core ["+star.join(",")+"]";
+  }).join("\n");
+  navigator.clipboard.writeText(out).then(()=>flash("Copied \u2014 paste it to Claude"),()=>flash("Copy failed"));
+};
+document.getElementById("backup").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,1)], {type:"application/json"});
+  const a = document.createElement("a");
+  const d = new Date().toISOString().slice(0,10);
+  a.href = URL.createObjectURL(blob);
+  a.download = "utility-tracker-"+d+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  flash("Backup downloaded");
+};
+document.getElementById("restore").onclick = ()=> document.getElementById("file").click();
+document.getElementById("file").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try { const p = JSON.parse(rd.result);
+      if (typeof p !== "object") throw 0;
+      state = p; save(); render(); flash("Backup restored");
+    } catch(err){ flash("That file could not be read"); }
+  };
+  rd.readAsText(f); e.target.value = "";
+};
+document.getElementById("reset").onclick = ()=>{
+  const m = DATA[cur].map;
+  if(!confirm("Clear all progress on "+m+"?")) return;
+  state[m]={st:{},star:{}}; save(); render(); flash(m+" cleared");
+};
+
+load();
+</script>
